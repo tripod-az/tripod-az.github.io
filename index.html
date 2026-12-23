@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arizona Date Card Finder</title>
-<meta name="description" content="A searchable, filterable table of 44 numbered Arizona outing cards, linked to a zoomable map of the state. Filter by price, time of day, duration, season, setting and activity level, sort the columns, and tap a number to find that card on the map. Enter an Arizona city or ZIP code to drop a You are here pin. Teal and desert-sand road-map look. Also: Arizona card map, destination finder, store-locator style map.">
+<meta name="description" content="A searchable, filterable table of 44 numbered Arizona outing cards, linked to a zoomable map of the state. Filter by distance from an entered location, price, time of day, duration, season, setting and activity level, sort the columns, and tap a number to find that card on the map. Enter an Arizona city or ZIP code to drop a You are here pin. Teal and desert-sand road-map look. Also: Arizona card map, destination finder, store-locator style map.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101b1c);--ink:light-dark(#14282a,#eef3f1);--soft:light-dark(#4d6263,#a5b8b7);--line:light-dark(#d5dedb,#2b3d3e);--hit:light-dark(#fbe6d6,#3d2a20);--teal:light-dark(#0b5f63,#0a464a);--on:light-dark(#0b5f63,#8fd6d3);--onink:light-dark(#fff,#0c2021);--sand:light-dark(#f7dfc8,#dcbd9f);--cop:#b23a1e;--copt:light-dark(#b23a1e,#ff9b78);--dk:#1b2e30}
@@ -58,7 +58,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-size:14px;font-weight
 .me{pointer-events:none}.yh{font-size:14px;font-weight:800;fill:#0b4fb3;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
 .go{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 12px}
 .key{margin-left:auto;display:flex;gap:14px;font-size:14px}.key i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;margin-right:5px;vertical-align:-2px}
-#det{background:#fff;color:#14282a;margin:0 12px 12px;border-radius:9px;padding:12px 14px;min-height:92px;display:flex;gap:14px;align-items:center}
+#det{background:#fff;color:#14282a;margin:0 12px 12px;border-radius:9px;padding:12px 14px;min-height:112px;display:flex;gap:14px;align-items:center}
 #det b.n{font-size:44px;line-height:1;font-weight:800;padding-top:6px}#det strong{font-size:18px;line-height:1.2;display:block}#det p{margin:2px 0 0;font-size:15px;line-height:1.35}#det>div{flex:1}
 #map #det button{background:#e4eeec;font-size:15px}
 </style>
@@ -83,11 +83,11 @@ td.c{font-weight:600;font-size:16px}td.p{font-weight:600;white-space:nowrap}
 #ms{display:none}
 @media(max-width:700px){#ms{display:flex}#ms select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:7px;min-height:44px;padding:0 8px}
 thead{display:none}tbody tr{display:grid;grid-template-columns:48px repeat(2,minmax(0,1fr));gap:3px 12px;padding:12px 0;border-bottom:1px solid var(--line)}td{border:0;padding:0;font-size:15px}
-td.k{grid-row:1/5}td.k .no{width:44px;height:44px;font-size:18px;margin:0}td.c{grid-column:2/4;font-size:18px}td[data-l]::before{content:attr(data-l) " ";color:var(--soft);font-size:13px;display:block}}
+td.k{grid-row:1/6}td.k .no{width:44px;height:44px;font-size:18px;margin:0}td.c{grid-column:2/4;font-size:18px}td[data-l]::before{content:attr(data-l) " ";color:var(--soft);font-size:13px;display:block}}
 </style>
 <section id="res" class="pad"><div class="bar"><span id="cnt" aria-live="polite"></span><button id="clr">Clear filters</button><label id="ms">Sort <select id="ss"></select></label><label><input id="inv" type="checkbox">Only cards in map view</label></div>
 <table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table><div id="none" hidden>No cards match. Remove a filter or clear them all.</div>
-<p class="note">Year-round cards match every season, a price range matches each tier it spans, and “Anytime” matches every time of day. “Your location” places the pin at the center of the city or ZIP code; what you type stays in your browser. Map positions mark the city or park, not the exact venue. Numbers 26, 32, 34, 36, 44 and 45 are not in the source table.</p></section>
+<p class="note">Miles are straight-line from the center of your city or ZIP code to the center of the card’s city, so the drive will be longer. Year-round cards match every season, a price range matches each tier it spans, and “Anytime” matches every time of day. “Your location” places the pin at the center of the city or ZIP code; what you type stays in your browser. Map positions mark the city or park, not the exact venue. Numbers 26, 32, 34, 36, 44 and 45 are not in the source table.</p></section>
 </main>
 <script>
 {
@@ -149,11 +149,13 @@ const HRS={'1 hour':1,'1–2 hours':2,'2 hours':2,'2–4 hours':4,'3–4 hours':
 const TIMES=['Sunrise','Morning','Daytime','Afternoon','Evening','Nighttime','Weekends'];
 const DUR=['2 hours or less','2–4 hours','Over 4 hours to all day','Weekend or longer'];
 const K=173.3,MY=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))*180/Math.PI,TOP=MY(37.0039),XY=(la,lo)=>[(lo+114.8128)*K,(TOP-MY(la))*K];
-const COLS=['Card','City or destination','Price','Time','Duration','Setting','Activity','Season'];
+const COLS=['Card','City or destination','Price','Time','Duration','Setting','Activity','Season','Miles away'];
+const ORD=[0,1,8,2,3,4,5,6,7]; // column order in the table
+const MILES=[25,50,100,150,200,300],MI=MILES.map(n=>`${n} miles`);
 const D=RAW.trim().split('\n').map((l,i)=>{const f=l.split(','),h=HRS[f[4]],p=f[2].split('–').map(s=>s.length),[x,y]=XY(...CITY[f[1]]);
- return{i,f,x,y,ox:0,oy:0,lab:CITY[f[1]][2]||f[1],tags:{Price:[1,2,3,4].filter(n=>n>=p[0]&&n<=p.at(-1)).map(n=>'$'.repeat(n)),Season:SEASON[f[7]].split(' '),Duration:[DUR[h<=2?0:h<=4?1:h<=12?2:3]],Setting:[f[5]],Activity:[f[6]],'Time of day':f[3]==='Anytime'?TIMES:f[3].split('/')},
+ return{i,f,x,y,la:CITY[f[1]][0],lo:CITY[f[1]][1],ox:0,oy:0,lab:CITY[f[1]][2]||f[1],tags:{Price:[1,2,3,4].filter(n=>n>=p[0]&&n<=p.at(-1)).map(n=>'$'.repeat(n)),Season:SEASON[f[7]].split(' '),Duration:[DUR[h<=2?0:h<=4?1:h<=12?2:3]],Setting:[f[5]],Activity:[f[6]],'Time of day':f[3]==='Anytime'?TIMES:f[3].split('/')},
  key:[+f[0],f[1],p[0]*10+p.at(-1),Math.min(...(f[3]==='Anytime'?[9]:f[3].split('/').map(t=>TIMES.indexOf(t)))),h,f[5],f[6],f[7]]}});
-const G={Price:['$','$$','$$$','$$$$'],Setting:['Outdoor','Indoor'],Season:['Spring','Summer','Fall','Winter'],Activity:['Active','Relaxed','Meal'],Duration:DUR,'Time of day':TIMES};
+const G={Distance:MI,Price:['$','$$','$$$','$$$$'],Setting:['Outdoor','Indoor'],Season:['Spring','Summer','Fall','Winter'],Activity:['Active','Relaxed','Meal'],Duration:DUR,'Time of day':TIMES};
 const $=i=>document.getElementById(i);
 let S={f:{},q:'',inv:false,sort:0,dir:1,sel:null,v:null,me:null};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -163,28 +165,31 @@ const text=d=>{const q=S.q.trim().toLowerCase().replace(/^#/,'');return!q||(/^\d
 const ok=(d,skip)=>text(d)&&Object.keys(G).every(g=>g===skip||!S.f[g]?.length||S.f[g].some(o=>d.tags[g].includes(o)));
 let vis=[];
 const seen=d=>{const x=d.x*V.k+V.x,y=d.y*V.k+V.y;return x>=0&&y>=0&&x<=W&&y<=H};
-$('fil').innerHTML=Object.keys(G).map((g,a)=>`<fieldset class="${a>3?'wide':''}"><legend>${g}</legend><div class="chips">${G[g].map((o,b)=>`<button class="chip" id="c${a}${b}" data-g="${g}" data-o="${o}" aria-pressed="false">${o}<small></small></button>`).join('')}</div></fieldset>`).join('');
+$('fil').innerHTML=Object.keys(G).map((g,a)=>`<fieldset class="${/^D|^T/.test(g)?'wide':''}"><legend id="lg${a}">${g}</legend><div class="chips">${G[g].map((o,b)=>`<button class="chip" id="c${a}${b}" data-g="${g}" data-o="${o}" aria-pressed="false">${o}<small></small></button>`).join('')}</div></fieldset>`).join('');
 $('ss').innerHTML=COLS.map((c,i)=>`<option value="${i}">${c}</option>`).join('');
 function chips(){for(const b of document.querySelectorAll('.chip')){const{g,o}=b.dataset,n=D.filter(d=>ok(d,g)&&d.tags[g].includes(o)).length;b.lastChild.textContent=n;b.classList.toggle('nil',!n);b.setAttribute('aria-pressed',!!S.f[g]?.includes(o))}
  const n=Object.values(S.f).flat().length;$('tog').textContent=n?`Filters (${n})`:'Filters';$('clr').style.visibility=n||S.q||S.inv?'':'hidden'}
 function table(){const r=vis.filter(d=>!S.inv||seen(d)).sort((a,b)=>{const x=a.key[S.sort],y=b.key[S.sort];return(x<y?-1:x>y?1:0)*S.dir||a.i-b.i});
  $('cnt').textContent=r.length===D.length?`All ${D.length} cards`:`${r.length} of ${D.length} cards`;$('none').hidden=!!r.length;
- $('hd').innerHTML=COLS.map((c,i)=>`<th scope="col" ${S.sort===i?`aria-sort="${S.dir>0?'ascending':'descending'}"`:''}><button id="h${i}" data-s="${i}">${c}${S.sort===i?(S.dir>0?' ↑':' ↓'):''}</button></th>`).join('');
- $('tb').innerHTML=r.map(({i,f})=>`<tr data-id="${i}" class="${S.sel===i?'sel':''}"><td class="k"><button class="no ${f[5]==='Indoor'?'in':''}" aria-label="Show card ${f[0]}, ${f[1]}, on the map">${f[0]}</button></td><td class="c">${f[1]}</td><td class="p" data-l="Price">${f[2]}</td>${[3,4,5,6,7].map(j=>`<td data-l="${COLS[j]}">${f[j].replaceAll('/','/<wbr>')}</td>`).join('')}</tr>`).join('');$('ss').value=S.sort}
-function detail(){const d=D[S.sel];$('det').innerHTML=d?`<b class="n">${d.f[0]}</b><div><strong>${d.f[1]}</strong><p>${d.f[2]}, ${d.f[3].replaceAll('/',' / ').toLowerCase()}, ${d.f[4].toLowerCase()}<br>${d.f[5]}, ${d.f[6].toLowerCase()}, ${d.f[7].toLowerCase().replace('october','October')}</p></div><button id="x">Close</button>`:'<div><strong>Tap a number for its card</strong><p>Drag to move. Scroll, pinch or use + and − to zoom in where cards bunch up.</p></div>'}
+ $('hd').innerHTML=ORD.map(i=>{const c=COLS[i];return`<th scope="col" ${S.sort===i?`aria-sort="${S.dir>0?'ascending':'descending'}"`:''}><button id="h${i}" data-s="${i}">${c}${S.sort===i?(S.dir>0?' ↑':' ↓'):''}</button></th>`}).join('');
+ $('tb').innerHTML=r.map(({i,f,mi})=>`<tr data-id="${i}" class="${S.sel===i?'sel':''}"><td class="k"><button class="no ${f[5]==='Indoor'?'in':''}" aria-label="Show card ${f[0]}, ${f[1]}, on the map">${f[0]}</button></td><td class="c">${f[1]}</td><td data-l="Miles away">${mi}</td><td class="p" data-l="Price">${f[2]}</td>${[3,4,5,6,7].map(j=>`<td data-l="${COLS[j]}">${f[j].replaceAll('/','/<wbr>')}</td>`).join('')}</tr>`).join('');$('ss').value=S.sort}
+function detail(){const d=D[S.sel];$('det').innerHTML=d?`<b class="n">${d.f[0]}</b><div><strong>${d.f[1]}</strong><p>${d.f[2]}, ${d.f[3].replaceAll('/',' / ').toLowerCase()}, ${d.f[4].toLowerCase()}<br>${d.f[5]}, ${d.f[6].toLowerCase()}, ${d.f[7].toLowerCase().replace('october','October')}<br>${d.mi} mile${d.mi===1?'':'s'} from ${S.me.n}</p></div><button id="x">Close</button>`:'<div><strong>Tap a number for its card</strong><p>Drag to move. Scroll, pinch or use + and − to zoom in where cards bunch up.</p></div>'}
 function refresh(){vis=D.filter(d=>ok(d));if(S.sel!=null&&!vis.includes(D[S.sel])){S.sel=null;detail()}chips();relax(200,true);draw();table();save()}
 
 /* your location */
 const norm=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\b(arizona|az)\b/g,m=>/^\s*arizona city/i.test(t)?m:' ').replace(/\bmount\b/g,'mt').replace(/\bfort\b/g,'ft').replace(/\bsaint\b/g,'st').replace(/\s+/g,' ').trim();
-const PL=new Map(),ZP=new Map(),spot=(n,la,lo)=>{const[x,y]=XY(+la,+lo);return{n,x,y}};
+const PL=new Map(),ZP=new Map(),spot=(n,la,lo)=>{const[x,y]=XY(+la,+lo);return{n,x,y,la:+la,lo:+lo}};
 for(const t of GAZ.t.split(';')){const[n,a,b]=t.split('|');PL.set(norm(n),spot(n,a,b))}
 for(const n in CITY){const c=CITY[n];PL.set(norm(n),spot(n,...c));if(c[2])PL.set(norm(c[2]),spot(c[2],...c))}
 for(const t of GAZ.z.split(';')){const[z,a,b,n]=t.split('|');ZP.set(z,spot(n+' '+z,a,b))}
 $('towns').innerHTML=[...PL.values()].map(p=>p.n).sort().map(n=>`<option value="${n}">`).join('');
 const lookup=t=>{const z=t.match(/\b\d{5}\b/);if(z)return ZP.get(z[0]);const q=norm(t);if(!q)return;if(PL.has(q))return PL.get(q);const m=q.length>2?[...PL].filter(([k])=>k.startsWith(q)):[];return m.length===1?m[0][1]:undefined};
 S.me=lookup(START);
+// straight-line miles from your location, rounded so the filter agrees with the number shown
+const RAD=Math.PI/180,far=(a,b)=>7917.6*Math.asin(Math.sqrt(Math.sin((b.la-a.la)*RAD/2)**2+Math.cos(a.la*RAD)*Math.cos(b.la*RAD)*Math.sin((b.lo-a.lo)*RAD/2)**2));
+const measure=()=>{for(const d of D){d.mi=Math.round(far(S.me,d));d.key[8]=d.mi;d.tags.Distance=MI.filter((_,i)=>d.mi<=MILES[i])}$('lg0').textContent=`Within this distance of ${S.me.n} (straight line)`};
 const setMe=()=>{const t=$('me').value.trim(),p=lookup(t);$('err').textContent=p?'':t?`“${t}” isn’t in the Arizona list. Try a nearby city or a 5-digit ZIP code.`:'Enter an Arizona city or 5-digit ZIP code.';if(!p)return;
- $('me').value=p.n;S.me=p;relax(200,true);draw();save();const x=p.x*V.k+V.x,y=p.y*V.k+V.y;if(x<30||y<50||x>W-30||y>H-15)fly({k:V.k,x:W/2-p.x*V.k,y:H/2-p.y*V.k})};
+ $('me').value=p.n;S.me=p;measure();refresh();detail();const x=p.x*V.k+V.x,y=p.y*V.k+V.y;if(x<30||y<50||x>W-30||y>H-15)fly({k:V.k,x:W/2-p.x*V.k,y:H/2-p.y*V.k})};
 $('loc').onsubmit=e=>{e.preventDefault();setMe()};$('me').onfocus=e=>e.target.select();
 
 /* map */
@@ -208,6 +213,8 @@ function draw(){if(!W)return;$('geo').setAttribute('transform',`translate(${V.x}
  for(const g of Object.values(groups)){B.push(...g.b);dots+=`<circle cx="${g.ax}" cy="${g.ay}" r="3" fill="#14282a"/>`}
  // the label hugs whichever of the city's discs (or its dot) has clear space
  const place=(t,bs,cls,s)=>{const w=wid(t,s);for(const b of bs){const my=(b[1]+b[3])/2,mx=(b[0]+b[2])/2;for(const[x,y]of[[b[2]+3,my-8],[b[0]-w-3,my-8],[mx-w/2,b[3]+1],[mx-w/2,b[1]-17]]){const q=[x,y,x+w,y+16];if(!hit(q)){B.push(q);labs+=`<text class="${cls}" x="${(x+2).toFixed(1)}" y="${(y+13).toFixed(1)}">${t}</text>`;return true}}}};
+ const lim=S.f.Distance?.[0]; // ring showing the chosen distance
+ if(lim){const m=MILES[MI.indexOf(lim)]/3958.8,a=S.me.la*RAD;let p='';for(let j=0;j<120;j++){const t=j*3*RAD,b=Math.asin(Math.sin(a)*Math.cos(m)+Math.cos(a)*Math.sin(m)*Math.cos(t)),l=S.me.lo*RAD+Math.atan2(Math.sin(t)*Math.sin(m)*Math.cos(a),Math.cos(m)-Math.sin(a)*Math.sin(b)),[X,Y]=XY(b/RAD,l/RAD);p+=(j?'L':'M')+(X*V.k+V.x).toFixed(1)+' '+(Y*V.k+V.y).toFixed(1)}lines=`<path d="${p}Z" fill="#1668d6" fill-opacity=".1" stroke="#1668d6" stroke-width="2.5" stroke-dasharray="7 5" pointer-events="none"/>`+lines}
  if(S.me){const x=S.me.x*V.k+V.x,y=S.me.y*V.k+V.y,b=[x-14,y-42,x+14,y+1];B.push(b);
   if(!place('You are here',[b],'yh',15)&&x>0&&x<W&&y>0&&y<H){const w=wid('You are here',15); // crowded: nearest clear spot, joined to the pin by a line
    out:for(let q=40;q<420;q+=12)for(let j=0;j<24;j++){const t=j*Math.PI/12,X=x+Math.cos(t)*q-w/2,Y=y-27+Math.sin(t)*q-9,c=[X,Y,X+w,Y+18];if(!hit(c)){B.push(c);lines+=`<path d="M${x} ${y-27}L${X+w/2} ${Y+9}" stroke="#1668d6" stroke-width="2.5"/>`;labs+=`<text class="yh" x="${X+2}" y="${Y+14}">You are here</text>`;break out}}}
@@ -244,7 +251,7 @@ $('phx').onclick=()=>fly(box(D.filter(d=>['Peoria','Glendale','Phoenix','Scottsd
 $('fit').onclick=()=>fly(box(vis,8));
 
 /* events */
-$('fil').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const{g,o}=b.dataset,a=S.f[g]||[];S.f[g]=a.includes(o)?a.filter(x=>x!==o):[...a,o];refresh()};
+$('fil').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const{g,o}=b.dataset,a=S.f[g]||[];S.f[g]=g==='Distance'?(a.includes(o)?[]:[o]):a.includes(o)?a.filter(x=>x!==o):[...a,o];refresh()};
 $('q').oninput=e=>{S.q=e.target.value;refresh()};
 $('inv').onchange=e=>{S.inv=e.target.checked;chips();table();save()};
 $('clr').onclick=()=>{S.f={};S.q=$('q').value='';S.inv=$('inv').checked=false;refresh();$('q').focus({preventScroll:true})};
@@ -255,7 +262,8 @@ $('tb').onclick=e=>{const r=e.target.closest('tr');if(r)pick(+r.dataset.id,'row'
 $('tb').onmouseover=e=>hint(e.target.closest('tr')?.dataset.id??null);$('tb').onmouseleave=()=>hint(null);
 $('det').onclick=e=>{if(e.target.id==='x')pick(S.sel,'map')};
 const save=()=>window.claude?.hot?.snapshot?.(()=>({...S,v:V}));
-const start=s=>{if(s?.f){S={...S,...s};$('q').value=S.q;$('inv').checked=S.inv;$('me').value=S.me?.n||START}
+const start=s=>{if(s?.f){S={...S,...s};$('q').value=S.q;$('inv').checked=S.inv;if(!S.me?.la)S.me=lookup(START);$('me').value=S.me.n}
+ measure();
  const size=()=>{const b=$('stage').getBoundingClientRect(),was=V.k<=k0*1.001||!W,c=[(W/2-V.x)/V.k,(H/2-V.y)/V.k];if(!b.width)return;W=b.width;H=b.height;k0=Math.min((W-44)/1000,(H-84)/1190);V=was?home():clamp({k:V.k,x:W/2-c[0]*V.k,y:H/2-c[1]*V.k});relax(200,true);draw();if(S.inv)table()};
  size();if(s?.v)V=clamp(s.v);detail();refresh();const ro=new ResizeObserver(size);ro.observe($('stage'));document.fonts?.ready.then(draw)};
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data);
